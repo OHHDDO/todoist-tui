@@ -2,6 +2,11 @@
 
 A keyboard driven terminal client for Todoist. Manage tasks across projects, create tasks with Todoist Quick Add, and switch between list and board views. Filters run locally against your active tasks.
 
+## Why does it exist
+
+I really wanted to have access to Todoist from my terminal, cause it's cool, and I was lacking some filtering features from the real app.
+None of the already existing TUI's were good enough, so I made my own (and I rthink it's the best one out there).
+
 ## Requirements
 
 - Rust and Cargo
@@ -18,6 +23,20 @@ todo
 ```
 
 The token is read from the environment and is not saved by the app. Task changes are sent to Todoist as you make them. A local cache is used when the service is unavailable.
+
+### Keep the token between terminal sessions
+
+Add the export below to your shell's startup file. Replace `your-token` with your Todoist API token.
+
+For **zsh** (the default on macOS), edit `~/.zshrc`. For **bash**, edit `~/.bashrc`:
+
+```sh
+export TODOIST_API_TOKEN="your-token"
+```
+
+Save the file, then open a new terminal or reload it with `source ~/.zshrc` or `source ~/.bashrc`. After that, you can start the app with `todo` without exporting the token each time.
+
+The token is stored as plain text in that file. Keep it private, and never commit your shell startup file or share the token. If you think it was exposed, revoke it in Todoist and create a new one.
 
 ## Controls
 
@@ -57,6 +76,10 @@ Settings are stored in `.todoist-tui.json` in the current directory. Set `TODOIS
 
 Set `TODOIST_TUI_LANG` to `en` or `fr` to choose the interface language. Without it, the app uses the system locale.
 
+## AI disclosure
+
+The app was mostly vibecoded to be honest, cause I don't have much time and needed it quickly, but it still took me some time, and works really well.
+
 ## License
 
-Released into the public domain under [The Unlicense](LICENSE).
+I don't care  do whatever you want. Released into the public domain under [The Unlicense](LICENSE).
