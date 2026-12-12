@@ -7,6 +7,11 @@ A keyboard driven terminal client for Todoist. Manage tasks across projects, cre
 I really wanted to have access to Todoist from my terminal, cause it's cool, and I was lacking some filtering features from the real app.
 None of the already existing TUI's were good enough, so I made my own (and I rthink it's the best one out there).
 
+## Previews
+
+<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/3031f77c-8b97-4096-87a2-bac2081f6c6f" />
+<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/257f2b7d-87e0-49ba-aada-522bb66288cb" />
+
 ## Requirements
 
 - Rust and Cargo
