@@ -13,7 +13,8 @@ Create an API token in Todoist under **Settings → Integrations → Developer**
 
 ```sh
 export TODOIST_API_TOKEN="your-token"
-cargo run --release
+cargo install --path .
+todo
 ```
 
 The token is read from the environment and is not saved by the app. Task changes are sent to Todoist as you make them. A local cache is used when the service is unavailable.

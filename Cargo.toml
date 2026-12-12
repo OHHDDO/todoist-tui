@@ -1,9 +1,13 @@
 [package]
-name = "todo"
+name = "todoist-tui"
 version = "0.1.0"
 edition = "2024"
 description = "A keyboard-first Todoist terminal client"
 license = "Unlicense"
+
+[[bin]]
+name = "todo"
+path = "src/main.rs"
 
 [dependencies]
 crossterm = "0.28"
