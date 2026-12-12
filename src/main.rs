@@ -2474,6 +2474,7 @@ fn render_table(frame: &mut Frame, app: &mut App, area: Rect, visible: &[usize],
     };
     let mut rows = Vec::new();
     let mut selected_row = None;
+    let mut selected_section_heading = None;
     let mut last_category: Option<Option<String>> = None;
     for &i in &ordered {
         let task = &app.tasks[i];
@@ -2489,17 +2490,21 @@ fn render_table(frame: &mut Frame, app: &mut App, area: Rect, visible: &[usize],
                     .iter()
                     .filter(|index| category_for(**index) == category)
                     .count();
+                let heading_cells = vec![
+                    Cell::from(""),
+                    Cell::from(format!("{}  ·  {}", heading, count)),
+                    Cell::from(""),
+                ];
+                let heading_row = rows.len();
                 rows.push(
-                    Row::new(vec![
-                        Cell::from(""),
-                        Cell::from(format!("{}  ·  {}", heading, count)),
-                        Cell::from(""),
-                        Cell::from(""),
-                        Cell::from(""),
-                    ])
-                    .style(Style::default().fg(Color::Rgb(122, 176, 190)).bold())
-                    .bottom_margin(1),
+                    Row::new(heading_cells)
+                        .style(Style::default().fg(Color::Rgb(122, 176, 190)).bold())
+                        .top_margin(1)
+                        .bottom_margin(1),
                 );
+                if visible.get(app.selected) == Some(&i) {
+                    selected_section_heading = Some(heading_row);
+                }
                 last_category = Some(category);
             }
         }
@@ -2524,22 +2529,26 @@ fn render_table(frame: &mut Frame, app: &mut App, area: Rect, visible: &[usize],
                     .and_then(|parent| parent.parent_id.as_deref());
             }
             format!(
-                "{}{}{}",
+                "{}{}",
                 "  ".repeat(depth.saturating_sub(1)),
-                if depth > 0 { "↳ " } else { "" },
                 task_title(task)
             )
         } else {
             task_title(task)
         };
-        let cells = vec![
+        let mut cells = vec![
             Cell::from(priority.0).style(Style::default().fg(priority.1).bold()),
             Cell::from(title),
             Cell::from(due_text(task).unwrap_or("").to_string())
                 .style(Style::default().fg(due_color(task))),
-            Cell::from(section_text(app, task).to_string()).style(Style::default().fg(Color::Cyan)),
-            Cell::from(task.labels.join(", ")).style(Style::default().fg(Color::Magenta)),
         ];
+        if !list_view {
+            cells.push(
+                Cell::from(section_text(app, task).to_string())
+                    .style(Style::default().fg(Color::Cyan)),
+            );
+        }
+        cells.push(Cell::from(task.labels.join(", ")).style(Style::default().fg(Color::Magenta)));
         rows.push(Row::new(cells).style(
             if app.pending_completions.contains(&task.id)
                 || app.pending_subtasks.contains(&task.id)
@@ -2563,31 +2572,32 @@ fn render_table(frame: &mut Frame, app: &mut App, area: Rect, visible: &[usize],
         visible.len(),
         tr(app.french, "tasks", "tâches")
     );
-    let table = Table::new(
-        rows,
-        [
+    let widths = if list_view {
+        vec![
+            Constraint::Length(4),
+            Constraint::Min(24),
+            Constraint::Length(18),
+            Constraint::Length(22),
+        ]
+    } else {
+        vec![
             Constraint::Length(4),
             Constraint::Min(24),
             Constraint::Length(18),
             Constraint::Length(18),
             Constraint::Length(22),
-        ],
-    )
-    .header(
-        Row::new([
-            tr(app.french, "PRI", "PRI"),
-            tr(app.french, "TASK", "TÂCHE"),
-            tr(app.french, "DUE", "ÉCHÉANCE"),
-            tr(app.french, "SECTION", "SECTION"),
-            tr(app.french, "LABELS", "ÉTIQUETTES"),
-        ])
-        .style(Style::default().fg(Color::Rgb(156, 171, 184)).bold())
-        .bottom_margin(1),
-    )
-    .block(card_block(title));
+        ]
+    };
+    let table = Table::new(rows, widths).block(card_block(title));
     // Stateful table rendering keeps the selected task in the viewport as the
     // cursor moves beyond the rows currently visible on screen.
     app.table_state.select(selected_row);
+    if let (Some(selected_row), Some(heading_row)) = (selected_row, selected_section_heading)
+        && selected_row == heading_row + 1
+        && app.table_state.offset() > heading_row
+    {
+        *app.table_state.offset_mut() = heading_row;
+    }
     frame.render_stateful_widget(table, area, &mut app.table_state);
 }
 
