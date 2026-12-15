@@ -12,7 +12,7 @@ use crossterm::{
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use filter::Filter;
-use model::{Project, Section, Task};
+use model::{Due, Project, Section, Task};
 use ratatui::{prelude::*, widgets::*};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -1394,8 +1394,18 @@ impl App {
                         t.section_id = section;
                         if value(1).is_empty() {
                             t.due = None
-                        } else if let Some(d) = t.due.as_mut() {
-                            d.string = value(1)
+                        } else {
+                            let due_string = value(1);
+                            if let Some(due) = t.due.as_mut() {
+                                due.string = due_string;
+                            } else {
+                                // Undated tasks have no Due object to mutate.
+                                t.due = Some(Due {
+                                    date: String::new(),
+                                    string: due_string,
+                                    is_recurring: false,
+                                });
+                            }
                         }
                         self.api.update(t)
                     } else {
